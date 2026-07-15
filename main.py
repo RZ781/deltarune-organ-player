@@ -28,7 +28,34 @@ PERCUSSION_CHANNEL = 9
 midi = mido.MidiFile(input("Filename: "))
 channel = int(input("Channel: "))
 mode = int(input("0 = lowest, 1 = highest, 2 = all: "))
-key = int(input("Key (0=C): "))
+
+# detect key
+note_times = [0] * 12
+current_notes = {}
+t = 0
+for msg in midi:
+    t += msg.time
+    if msg.type != "note_on" and msg.type != "note_off":
+        continue
+    if msg.channel == PERCUSSION_CHANNEL:
+        continue
+    if msg.type == "note_on":
+        current_notes[msg.note] = t
+    if msg.type == "note_off":
+        if msg.note in current_notes:
+            note_times[msg.note % 12] += t - current_notes[msg.note]
+            del current_notes[msg.note]
+        else:
+            print(msg.note, "stopped without being played")
+key_scores = []
+multiplier = [1.5, -2, 1, -2, 1, 1, -2, 1, -0.8, 1.5, -2, 1]
+for i in range(12):
+    score = 0
+    for a, b in zip(note_times, multiplier):
+        score += a * b
+    key_scores.append(round(score, 2))
+    multiplier.insert(0, multiplier.pop())
+key = key_scores.index(max(key_scores))
 
 # play song
 current = set()
