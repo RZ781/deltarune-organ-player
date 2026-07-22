@@ -13,14 +13,13 @@ KEYS = {
 pyautogui.PAUSE = 0
 PERCUSSION_CHANNEL = 9
 
-def play_note(pitch, lower_octave):
+def play_note(pitch, lower_octave, z):
     if lower_octave:
         pyautogui.keyDown("c")
     with pyautogui.hold(KEYS[pitch]):
-        pyautogui.keyDown("z")
-        time.sleep(0.05)
-        pyautogui.keyUp("z")
+        pyautogui.keyDown("z" if z else "\n")
         time.sleep(0.04)
+        pyautogui.keyUp("z" if z else "\n")
     if lower_octave:
         pyautogui.keyUp("c")
 
@@ -67,6 +66,7 @@ key = key_scores.index(max(key_scores))
 current_notes = set()
 last_octave = -1
 last_lower = True
+z = True
 print("Switch to Deltarune within 2 seconds")
 time.sleep(2)
 t = time.perf_counter()
@@ -104,4 +104,5 @@ for i, note in enumerate(notes):
         time.sleep(wait_time)
     elif wait_time <= -0.01:
         print(-wait_time, "seconds behind")
-    play_note(curr_note % 12, lower)
+    play_note(curr_note % 12, lower, z)
+    z = not z
